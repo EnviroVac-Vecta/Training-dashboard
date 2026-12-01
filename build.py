@@ -220,18 +220,25 @@ def fetch_file(secret_name, label):
 
 
 def read_masc(raw):
-    """MASC (Mid-Atlantic Safety Council) Current Training CSV -> compact rows (BSAFE etc.)."""
+    """MASC (Mid-Atlantic Safety Council) Current Training report (.xlsx or .csv) -> compact rows (BSAFE etc.)."""
     import csv
-    text = raw.decode("utf-8-sig", errors="replace")
-    rows = list(csv.reader(io.StringIO(text)))
+    import datetime as _dt
+    if raw[:2] == b"PK":   # the MASC bot now saves the report as .xlsx
+        from openpyxl import load_workbook
+        ws = load_workbook(io.BytesIO(raw), read_only=True, data_only=True).worksheets[0]
+        cell = lambda v: v.strftime("%m/%d/%Y") if isinstance(v, (_dt.datetime, _dt.date)) else ("" if v is None else str(v))
+        rows = [[cell(v) for v in r] for r in ws.iter_rows(values_only=True)]
+    else:
+        text = raw.decode("utf-8-sig", errors="replace")
+        rows = list(csv.reader(io.StringIO(text)))
     for h, row in enumerate(rows[:10]):
         hdr = [norm(c) for c in row]
-        if "class name" in hdr and "last name" in hdr:
+        if norm("class name") in hdr and norm("last name") in hdr:
             break
     else:
-        print("::warning title=MASC::Couldn't find the header row in MASC.csv; skipping it.")
+        print("::warning title=MASC::Couldn't find the header row in the MASC report; skipping it.")
         return None
-    col = lambda n: hdr.index(n) if n in hdr else None
+    col = lambda n: hdr.index(norm(n)) if norm(n) in hdr else None
     ix = {k: col(n) for k, n in (("first", "first name"), ("last", "last name"), ("id", "student id"), ("code", "class code"),
                                  ("course", "class name"), ("date", "class date"), ("exp", "expires"))}
     out = []
@@ -279,7 +286,7 @@ def read_refresher(xlsx_bytes):
         print("::warning title=Refresher::Couldn't find the header row in the refresher file; skipping it.")
         return None
     hdr = [str(v or "").strip() for v in rows[h]]
-    col = lambda n: hdr.index(n) if n in hdr else None
+    col = lambda n: hdr.index(norm(n)) if norm(n) in hdr else None
     c = {k: col(n) for k, n in (("first", "First Name"), ("last", "Last Name"), ("team", "Teams"), ("req", "Requirement"),
                                  ("status", "Compliance Status"), ("last_done", "Last Completion Date"),
                                  ("window", "Start Date for Next Due"), ("due", "Due Date"))}
