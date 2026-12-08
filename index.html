@@ -339,7 +339,7 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
       <section class="panel ckpanel" aria-labelledby="ck-h1">
         <h2 id="ck-h1">1. Required trainings<span class="n" id="ck-ncols"></span></h2>
         <div class="ckrow">
-          <div class="field"><label for="ck-site">Load a site's requirements</label><select id="ck-site"></select></div>
+          <div class="field"><label for="ck-site">Load a site's requirements</label><input id="ck-site" list="ck-sites" placeholder="Type or pick a site" autocomplete="off"><datalist id="ck-sites"></datalist></div>
         </div>
         <div class="ckrow">
           <div class="field"><label for="ck-course">Add a course</label><input id="ck-course" list="ck-courses" placeholder="Type a course name" autocomplete="off"><datalist id="ck-courses"></datalist></div>
@@ -351,7 +351,7 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
       <section class="panel ckpanel" aria-labelledby="ck-h2">
         <h2 id="ck-h2">2. People<span class="n" id="ck-npeople"></span></h2>
         <div class="ckrow">
-          <div class="field"><label for="ck-loc">Add everyone at a location</label><select id="ck-loc"></select></div>
+          <div class="field"><label for="ck-loc">Add everyone at a location</label><input id="ck-loc" list="ck-locs" placeholder="Type or pick a location" autocomplete="off"><datalist id="ck-locs"></datalist></div>
           <div class="field"><label for="ck-name">Add by name or ID</label><input id="ck-name" list="ck-names" placeholder="Type a name" autocomplete="off"><datalist id="ck-names"></datalist></div>
         </div>
         <div class="field"><label for="ck-paste">Paste a list (one per line, or separated by commas)</label><textarea id="ck-paste" placeholder="John Smith&#10;Doe, Jane&#10;U27D8L0VJ"></textarea></div>
@@ -384,7 +384,7 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
       <h2>Site Check</h2>
       <p><b>What it's for:</b> checking a group of people against a site's required trainings before sending them, without opening each person.</p>
       <ul class="plain">
-        <li><b>1. Required trainings:</b> pick a site under <b>Load a site's requirements</b> (TAPPISAFE mills, Nucor Berkeley, BCI and the sites on the Site Requirements list), and/or add courses one at a time. For a site on the Site Requirements list, the dashboard matches its listed trainings to course names; anything it can't match is listed so you can add the right course yourself. Remove a column with its ×.</li>
+        <li><b>1. Required trainings:</b> type or pick a site under <b>Load a site's requirements</b> (TAPPISAFE mills, Nucor Berkeley, BCI and the sites on the Site Requirements list), and/or add courses one at a time. For a site on the Site Requirements list, the dashboard matches its listed trainings to course names; anything it can't match is listed so you can add the right course yourself. Remove a column with its ×.</li>
         <li><b>2. People:</b> add everyone at a location, add people by name or ID, or paste a list (names as "First Last" or "Last, First", or Employee IDs). Names that can't be found are listed in red.</li>
         <li><b>The grid:</b> one row per person, one column per training. A <b>black dot</b> means the person has no record of that training. Other dots use the usual status colors, with the expiration date. <b>Ready</b> means every column is current or expiring but not yet expired.</li>
         <li><b>Filter each column</b> with the drop-down under its heading (Missing, Not current, Expired, Expiring, Current). Filters stack: for example, Missing on BSAFE and Not current on the site orientation.</li>
@@ -864,7 +864,7 @@ function initCheck(){
   const emps = [...EMPINFO.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name));
   $('ck-names').innerHTML = emps.map(([k,e])=>'<option value="'+esc(e.name+' · '+e.loc+(e.id?' · '+e.id:''))+'">').join('');
   const locs = [...new Set(emps.map(([k,e])=>e.loc).filter(Boolean))].sort();
-  $('ck-loc').innerHTML = '<option value="">Choose a location…</option>'+locs.map(l=>'<option>'+esc(l)+'</option>').join('');
+  $('ck-locs').innerHTML = locs.map(l=>'<option value="'+esc(l)+'">').join('');
   // sites: TAPPISAFE mills, the custom sites, then the Site Requirements list
   CKSITES = [];
   [...MILLS.values()].sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>CKSITES.push({g:'TAPPISAFE mills', name:m.name, cols:[{kind:'basic'},{kind:'mill',mk:m.mk,name:m.name,psm:false}].concat(m.psm?[{kind:'mill',mk:m.mk,name:m.name,psm:true}]:[])}));
@@ -876,19 +876,26 @@ function initCheck(){
       if(lines.length) CKSITES.push({g:'Site Requirements list', name:String(r['Site']||'Unnamed site'), lines});
     });
   }
-  const groups = [...new Set(CKSITES.map(x=>x.g))];
-  $('ck-site').innerHTML = '<option value="">Choose a site…</option>'+groups.map(g=>'<optgroup label="'+esc(g)+'">'+CKSITES.map((x,i)=>x.g===g?'<option value="'+i+'">'+esc(x.name)+'</option>':'').join('')+'</optgroup>').join('');
+  // the same site name can be on two lists (e.g. a mill and the Site Requirements list): label those
+  const seenN = {}; CKSITES.forEach(x=>{ seenN[x.name.toLowerCase()] = (seenN[x.name.toLowerCase()]||0)+1; });
+  CKSITES.forEach(x=>{ x.label = seenN[x.name.toLowerCase()]>1 ? x.name+' ('+x.g+')' : x.name; });
+  $('ck-sites').innerHTML = CKSITES.map(x=>'<option value="'+esc(x.label)+'">'+esc(x.g)+'</option>').join('');
   $('ck-legend').innerHTML = '<span><i class="dot missing" style="--c:var(--s-missing)"></i>Missing</span>'+ST.filter(x=>x.k!=='none').map(x=>'<span><i class="dot" style="--c:var('+x.c+')"></i>'+short[x.k]+'</span>').join('');
   // keep only people who are still in the data
   CK.people = CK.people.filter(k=>EMPINFO.has(k));
-  $('ck-site').addEventListener('change', e=>{ const x = CKSITES[+e.target.value]; if(!x) return; ckLoadSite(x); e.target.value=''; });
+  const pickSite = () => { const v = $('ck-site').value.trim().toLowerCase(); if(!v) return;
+    const x = CKSITES.find(s=>s.label.toLowerCase()===v);
+    if(x){ ckLoadSite(x); $('ck-site').value=''; } };
+  $('ck-site').addEventListener('change', pickSite);
+  $('ck-site').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); pickSite(); } });
   const addCourse = () => { const v = $('ck-course').value.trim(); if(!v) return; const c = courses.find(x=>x.toLowerCase()===v.toLowerCase());
     if(!c){ $('ck-sitenote').innerHTML = '<span class="warn">No course named "'+esc(v)+'". Pick one from the list as you type.</span>'; return; }
     ckAddCols([{kind:'course', name:c}]); $('ck-course').value=''; };
   $('ck-course-add').addEventListener('click', addCourse);
   $('ck-course').addEventListener('change', addCourse);
   $('ck-cols').addEventListener('click', e=>{ const b=e.target.closest('[data-rmcol]'); if(!b) return; CK.cols = CK.cols.filter(c=>ckKey(c)!==b.dataset.rmcol); delete CK.flt[b.dataset.rmcol]; ckSave(); drawCheck(); });
-  $('ck-loc').addEventListener('change', e=>{ const l=e.target.value; if(!l) return; ckAddPeople([...EMPINFO.entries()].filter(([k,x])=>x.loc===l).map(([k])=>k)); e.target.value=''; });
+  $('ck-loc').addEventListener('change', e=>{ const v=e.target.value.trim().toLowerCase(); const l=locs.find(x=>x.toLowerCase()===v); if(!l) return;
+    ckAddPeople([...EMPINFO.entries()].filter(([k,x])=>x.loc===l).map(([k])=>k)); e.target.value=''; });
   $('ck-name').addEventListener('change', e=>{ const v=e.target.value; const hit=[...EMPINFO.entries()].find(([k,x])=>(x.name+' · '+x.loc+(x.id?' · '+x.id:''))===v);
     if(hit){ ckAddPeople([hit[0]]); e.target.value=''; } else { const m = ckFind(v); if(m.found.length){ ckAddPeople(m.found); e.target.value=''; } } });
   $('ck-paste-add').addEventListener('click', ()=>{
