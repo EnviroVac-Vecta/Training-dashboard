@@ -8,7 +8,7 @@
   --bg:#f3f5f7; --surface:#ffffff; --sunk:#e8ecf0; --line:#d5dbe2; --fg:#16202b; --muted:#5b6877;
   --accent:#0f5f8a; --accent-ink:#ffffff; --accent-soft:#dcecf5;
   --s-expired:#c0362c; --s-d30:#d9731a; --s-d60:#c9a10f; --s-d90:#7f9a2e; --s-current:#2e8b57;
-  --s-notdone:#7a8796; --s-failed:#8a3fa8; --s-none:#b4bdc7;
+  --s-notdone:#7a8796; --s-failed:#8a3fa8; --s-none:#b4bdc7; --s-missing:#14181d;
   --pill-ink:#ffffff;
   --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -19,12 +19,12 @@
   --bg:#0f151b; --surface:#16202a; --sunk:#1d2934; --line:#2b3a48; --fg:#e4eaf0; --muted:#9aa8b6;
   --accent:#5cb3e0; --accent-ink:#06202e; --accent-soft:#163448;
   --s-expired:#ef6a5e; --s-d30:#f0954a; --s-d60:#e3c246; --s-d90:#a9c457; --s-current:#4fbf83;
-  --s-notdone:#8e9cab; --s-failed:#b97ad3; --s-none:#4a5866; --pill-ink:#0f151b; color-scheme:dark}}
+  --s-notdone:#8e9cab; --s-failed:#b97ad3; --s-none:#4a5866; --s-missing:#000000; --pill-ink:#0f151b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f151b; --surface:#16202a; --sunk:#1d2934; --line:#2b3a48; --fg:#e4eaf0; --muted:#9aa8b6;
   --accent:#5cb3e0; --accent-ink:#06202e; --accent-soft:#163448;
   --s-expired:#ef6a5e; --s-d30:#f0954a; --s-d60:#e3c246; --s-d90:#a9c457; --s-current:#4fbf83;
-  --s-notdone:#8e9cab; --s-failed:#b97ad3; --s-none:#4a5866; --pill-ink:#0f151b; color-scheme:dark}
+  --s-notdone:#8e9cab; --s-failed:#b97ad3; --s-none:#4a5866; --s-missing:#000000; --pill-ink:#0f151b; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
 .wrap{max-width:1320px;margin:0 auto;padding-inline:clamp(16px,3vw,32px);padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
@@ -226,6 +226,29 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr}.locrow{grid-template-columns:96px minmax(0,1fr) 40px}.locname small{display:none}.fresh{text-align:left}}
 @media (prefers-reduced-motion:no-preference){.bar span{transition:width .25s ease}}
 
+/* Site Check */
+.ckgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.ckpanel{display:flex;flex-direction:column;gap:10px}
+.ckpanel h2 .n{font-family:var(--f-mono);font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+.ckrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ckrow .field{flex:1 1 200px}
+.ckrow select,.ckrow input,.ckpanel textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;width:100%}
+.ckpanel textarea{min-height:84px;resize:vertical}
+.ckchips{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+.ckchip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px;max-width:100%}
+.ckchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckchip button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;color:var(--muted);font-size:14px}
+.ckchip button:hover{background:var(--line);color:var(--fg)}
+.cknote{font-size:12.5px;color:var(--muted)}
+.cknote.warn{color:var(--s-expired)}
+.cknote ul{margin:4px 0 0;padding-left:18px}
+#cktbl th.ckc{min-width:150px;vertical-align:bottom}
+#cktbl th select{font:inherit;font-size:12px;font-weight:400;margin-top:4px;width:100%;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:3px 4px}
+#cktbl td.ckcell{white-space:nowrap;font-size:12.5px}
+#cktbl td.ckcell .dot{margin-right:7px}
+#cktbl td.ckcell .sub{display:inline;margin-left:0}
+#cktbl th:first-child,#cktbl td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.dot.missing{box-shadow:0 0 0 3px color-mix(in srgb,var(--fg) 18%,transparent)}
 .gate{min-height:70vh;display:grid;place-items:center}
 .gate form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:12px;width:min(360px,100%)}
 .gate h2{font-family:var(--f-display);font-stretch:85%;font-size:22px;margin:0}
@@ -252,6 +275,7 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
     <button type="button" role="tab" id="t-results" aria-controls="tab-results" aria-selected="true">Site Specific</button>
     <button type="button" role="tab" id="t-hsi" aria-controls="tab-results" aria-selected="false" hidden>HSI Training</button>
     <button type="button" role="tab" id="t-reqs" aria-controls="tab-reqs" aria-selected="false" hidden>Site Requirements</button>
+    <button type="button" role="tab" id="t-check" aria-controls="tab-check" aria-selected="false">Site Check</button>
     <button type="button" role="tab" id="t-overview" aria-controls="tab-overview" aria-selected="false">Overview</button>
     <button type="button" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false">How to Use</button>
   </nav>
@@ -310,6 +334,39 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
     <div class="reqgrid" id="rq-list"></div>
   </div>
 
+  <div id="tab-check" role="tabpanel" aria-labelledby="t-check" class="tabpanel" hidden>
+    <div class="ckgrid">
+      <section class="panel ckpanel" aria-labelledby="ck-h1">
+        <h2 id="ck-h1">1. Required trainings<span class="n" id="ck-ncols"></span></h2>
+        <div class="ckrow">
+          <div class="field"><label for="ck-site">Load a site's requirements</label><select id="ck-site"></select></div>
+        </div>
+        <div class="ckrow">
+          <div class="field"><label for="ck-course">Add a course</label><input id="ck-course" list="ck-courses" placeholder="Type a course name" autocomplete="off"><datalist id="ck-courses"></datalist></div>
+          <button class="btn" type="button" id="ck-course-add">Add</button>
+        </div>
+        <div class="ckchips" id="ck-cols"></div>
+        <div class="cknote" id="ck-sitenote"></div>
+      </section>
+      <section class="panel ckpanel" aria-labelledby="ck-h2">
+        <h2 id="ck-h2">2. People<span class="n" id="ck-npeople"></span></h2>
+        <div class="ckrow">
+          <div class="field"><label for="ck-loc">Add everyone at a location</label><select id="ck-loc"></select></div>
+          <div class="field"><label for="ck-name">Add by name or ID</label><input id="ck-name" list="ck-names" placeholder="Type a name" autocomplete="off"><datalist id="ck-names"></datalist></div>
+        </div>
+        <div class="field"><label for="ck-paste">Paste a list (one per line, or separated by commas)</label><textarea id="ck-paste" placeholder="John Smith&#10;Doe, Jane&#10;U27D8L0VJ"></textarea></div>
+        <div class="ckrow"><button class="btn" type="button" id="ck-paste-add">Add pasted names</button><button class="btn" type="button" id="ck-people-clear">Clear people</button></div>
+        <div class="cknote warn" id="ck-unmatched" hidden></div>
+        <div class="ckchips" id="ck-people"></div>
+      </section>
+    </div>
+    <div class="tablebar">
+      <div class="legend" id="ck-legend"></div>
+      <div class="chiprow"><span class="count" id="ck-count"></span><button class="btn" id="ck-export" type="button">Export CSV</button></div>
+    </div>
+    <div class="tablewrap"><table id="cktbl"><thead></thead><tbody></tbody></table></div>
+  </div>
+
   <div id="tab-help" role="tabpanel" aria-labelledby="t-help" class="tabpanel help" hidden>
     <section class="panel">
       <h2>Getting around</h2>
@@ -320,6 +377,18 @@ footer{font-size:12px;color:var(--muted);max-width:80ch}
         <li><b>Click a column heading</b> to sort by it; click again to reverse.</li>
         <li><b>Export CSV</b> downloads exactly what the table is showing, filters included, to open in Excel.</li>
         <li>Your filters and tab are remembered on your own device only. Nobody else sees them change.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Site Check</h2>
+      <p><b>What it's for:</b> checking a group of people against a site's required trainings before sending them, without opening each person.</p>
+      <ul class="plain">
+        <li><b>1. Required trainings:</b> pick a site under <b>Load a site's requirements</b> (TAPPISAFE mills, Nucor Berkeley, BCI and the sites on the Site Requirements list), and/or add courses one at a time. For a site on the Site Requirements list, the dashboard matches its listed trainings to course names; anything it can't match is listed so you can add the right course yourself. Remove a column with its ×.</li>
+        <li><b>2. People:</b> add everyone at a location, add people by name or ID, or paste a list (names as "First Last" or "Last, First", or Employee IDs). Names that can't be found are listed in red.</li>
+        <li><b>The grid:</b> one row per person, one column per training. A <b>black dot</b> means the person has no record of that training. Other dots use the usual status colors, with the expiration date. <b>Ready</b> means every column is current or expiring but not yet expired.</li>
+        <li><b>Filter each column</b> with the drop-down under its heading (Missing, Not current, Expired, Expiring, Current). Filters stack: for example, Missing on BSAFE and Not current on the site orientation.</li>
+        <li><b>Export CSV</b> downloads the grid as it's showing. Your columns and people are remembered on this device.</li>
       </ul>
     </section>
 
@@ -742,6 +811,171 @@ function drawSiteReqs(){
   $('rq-count').textContent = rows.length+' of '+SR.rows.length+' sites';
 }
 
+// ---------- Site Check: a group of people against a set of required trainings ----------
+// A column is {kind:'course', name} (exact course), {kind:'basic'} (TAPPISAFE Basic or Refresher),
+// {kind:'mill', mk, psm} (a mill's orientation / PSM), or {kind:'re', label, re} (any course matching re).
+const CKLS = 'evtd-sitecheck-v1';
+let CK = {cols:[], people:[], flt:{}, site:''};
+try{ const o = JSON.parse(localStorage.getItem(CKLS)||'null'); if(o && Array.isArray(o.cols)) CK = Object.assign(CK, o); }catch(e){}
+const ckSave = () => { try{ localStorage.setItem(CKLS, JSON.stringify({cols:CK.cols, people:CK.people, flt:CK.flt, site:CK.site})); }catch(e){} };
+const ckKey = c => c.kind==='course' ? 'c:'+c.name : c.kind==='basic' ? 'basic' : c.kind==='mill' ? 'm:'+c.mk+':'+(c.psm?'psm':'o') : 're:'+c.re;
+const ckLabel = c => c.kind==='course' ? c.name : c.kind==='basic' ? 'TAPPISAFE Basic or Basic Refresher' : c.kind==='mill' ? c.name+(c.psm?' PSM':' orientation') : c.label;
+function ckMatch(c){
+  if(c.kind==='course') return r => r.course===c.name;
+  if(c.kind==='basic') return r => r.plant && r.plant.kind==='basic';
+  if(c.kind==='mill') return r => r.plant && r.plant.mk===c.mk && (c.psm ? (r.plant.kind==='psm'||r.plant.kind==='millpsm') : (r.plant.kind==='mill'||r.plant.kind==='millpsm'));
+  const re = new RegExp(c.re,'i'); return r => re.test(r.course||'');
+}
+// best record for one person and one column: a pass with the latest expiration wins
+function ckCell(key, c, fn){
+  const list = empRecs(key).filter(r=>!r.old && r.course && fn(r));
+  if(!list.length) return {st:'missing', rec:null};
+  const ok = list.filter(r=>r.st!=='failed' && r.st!=='notdone').sort((a,b)=>(b.expire||9e15)-(a.expire||9e15)||(b.completed||0)-(a.completed||0));
+  const rec = ok[0] || list.slice().sort((a,b)=>(b.completed||b.assigned||0)-(a.completed||a.assigned||0))[0];
+  return {st:rec.st, rec};
+}
+const CKGOOD = new Set(['current','d30','d60','d90']);
+const CKF = [['','All'],['missing','Missing (no record)'],['notcur','Not current (missing, expired, failed, not done)'],['expired','Expired'],['expiring','Expiring within 90 days'],['good','Current or expiring']];
+const ckPass = (f, st) => !f || (f==='missing' ? st==='missing' : f==='notcur' ? !CKGOOD.has(st) : f==='expired' ? st==='expired' : f==='expiring' ? ['d30','d60','d90'].includes(st) : CKGOOD.has(st));
+function ckText(cell){
+  const r = cell.rec;
+  if(!r) return 'Missing';
+  if(r.st==='expired') return 'Expired '+fmtD(r.expire)+(r.retakeIn?' - retake in '+r.retakeIn:'');
+  if(r.st==='failed') return 'Failed '+fmtD(r.completed);
+  if(r.st==='notdone') return 'Not completed';
+  if(r.expire) return (r.st==='current'?'Good to ':'Expires ')+fmtD(r.expire);
+  return 'Complete '+fmtD(r.completed);
+}
+// words that don't help tell one site's training from another's
+const CKSTOP = new Set('the and for with from site sites contractor contractors training trainings orientation online course courses safety specific required requirement general hr hrs min mins hour hours minutes web based basic new llc inc mill plant isn isnet isnetworld tappisafe tappi hsi abbotsfield abbottsfield'.split(' '));
+const ckWords = t => String(t||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2 && !CKSTOP.has(w));
+function ckBestCourse(line, courses){
+  const w = ckWords(line); if(!w.length) return null;
+  let best = null, bs = 0;
+  courses.forEach(c=>{ const cw = new Set(ckWords(c)); if(!cw.size) return; const hit = w.filter(x=>cw.has(x)).length; const sc = hit / Math.max(w.length, cw.size);
+    if(hit && sc > bs){ bs = sc; best = c; } });
+  return bs >= 0.5 ? best : null;
+}
+let CKSITES = [];
+function initCheck(){
+  const courses = [...new Set(RECS.filter(r=>r.course && !r.old).map(r=>r.course))].sort((a,b)=>a.localeCompare(b));
+  CK.courses = courses;
+  $('ck-courses').innerHTML = courses.map(c=>'<option value="'+esc(c)+'">').join('');
+  const emps = [...EMPINFO.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  $('ck-names').innerHTML = emps.map(([k,e])=>'<option value="'+esc(e.name+' · '+e.loc+(e.id?' · '+e.id:''))+'">').join('');
+  const locs = [...new Set(emps.map(([k,e])=>e.loc).filter(Boolean))].sort();
+  $('ck-loc').innerHTML = '<option value="">Choose a location…</option>'+locs.map(l=>'<option>'+esc(l)+'</option>').join('');
+  // sites: TAPPISAFE mills, the custom sites, then the Site Requirements list
+  CKSITES = [];
+  [...MILLS.values()].sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>CKSITES.push({g:'TAPPISAFE mills', name:m.name, cols:[{kind:'basic'},{kind:'mill',mk:m.mk,name:m.name,psm:false}].concat(m.psm?[{kind:'mill',mk:m.mk,name:m.name,psm:true}]:[])}));
+  (window.PLANT.SITES||[]).forEach(st=>CKSITES.push({g:'Sites with set rules', name:st.name, cols:st.reqs.map(q=>({kind:'re', label:q.label, re:q.match.source}))}));
+  if(SR && SR.rows){
+    const split = v => String(v||'').split(/\r?\n|;\s*(?=\S)/).map(x=>x.trim()).filter(Boolean);
+    SR.rows.slice().sort((a,b)=>String(a['Site']||'').localeCompare(String(b['Site']||''))).forEach(r=>{
+      const lines = split(r['Basic training']).filter(x=>!/^(n\/?a|none|no|not required|-)$/i.test(x)).concat(split(r['Site specific training']));
+      if(lines.length) CKSITES.push({g:'Site Requirements list', name:String(r['Site']||'Unnamed site'), lines});
+    });
+  }
+  const groups = [...new Set(CKSITES.map(x=>x.g))];
+  $('ck-site').innerHTML = '<option value="">Choose a site…</option>'+groups.map(g=>'<optgroup label="'+esc(g)+'">'+CKSITES.map((x,i)=>x.g===g?'<option value="'+i+'">'+esc(x.name)+'</option>':'').join('')+'</optgroup>').join('');
+  $('ck-legend').innerHTML = '<span><i class="dot missing" style="--c:var(--s-missing)"></i>Missing</span>'+ST.filter(x=>x.k!=='none').map(x=>'<span><i class="dot" style="--c:var('+x.c+')"></i>'+short[x.k]+'</span>').join('');
+  // keep only people who are still in the data
+  CK.people = CK.people.filter(k=>EMPINFO.has(k));
+  $('ck-site').addEventListener('change', e=>{ const x = CKSITES[+e.target.value]; if(!x) return; ckLoadSite(x); e.target.value=''; });
+  const addCourse = () => { const v = $('ck-course').value.trim(); if(!v) return; const c = courses.find(x=>x.toLowerCase()===v.toLowerCase());
+    if(!c){ $('ck-sitenote').innerHTML = '<span class="warn">No course named "'+esc(v)+'". Pick one from the list as you type.</span>'; return; }
+    ckAddCols([{kind:'course', name:c}]); $('ck-course').value=''; };
+  $('ck-course-add').addEventListener('click', addCourse);
+  $('ck-course').addEventListener('change', addCourse);
+  $('ck-cols').addEventListener('click', e=>{ const b=e.target.closest('[data-rmcol]'); if(!b) return; CK.cols = CK.cols.filter(c=>ckKey(c)!==b.dataset.rmcol); delete CK.flt[b.dataset.rmcol]; ckSave(); drawCheck(); });
+  $('ck-loc').addEventListener('change', e=>{ const l=e.target.value; if(!l) return; ckAddPeople([...EMPINFO.entries()].filter(([k,x])=>x.loc===l).map(([k])=>k)); e.target.value=''; });
+  $('ck-name').addEventListener('change', e=>{ const v=e.target.value; const hit=[...EMPINFO.entries()].find(([k,x])=>(x.name+' · '+x.loc+(x.id?' · '+x.id:''))===v);
+    if(hit){ ckAddPeople([hit[0]]); e.target.value=''; } else { const m = ckFind(v); if(m.found.length){ ckAddPeople(m.found); e.target.value=''; } } });
+  $('ck-paste-add').addEventListener('click', ()=>{
+    const parts = $('ck-paste').value.split(/\r?\n|;|\t/).flatMap(line=>{ line=line.trim(); if(!line) return [];
+      // "Last, First" on its own line stays one name; a line of several names separated by commas is split
+      const c = line.split(','); return (c.length===2 && c.every(x=>x.trim().split(/\s+/).length<=2)) ? [line] : c; }).map(x=>x.trim()).filter(Boolean);
+    const found = [], missed = [];
+    parts.forEach(t=>{ const m = ckFind(t); if(m.found.length) found.push(...m.found); else missed.push(t); });
+    ckAddPeople(found);
+    const n = $('ck-unmatched'); n.hidden = !missed.length;
+    n.innerHTML = missed.length ? 'Couldn\'t find '+missed.length+(missed.length===1?' name':' names')+' (check the spelling or use the Employee ID):<ul>'+missed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '';
+    if(!missed.length) $('ck-paste').value = '';
+  });
+  $('ck-people-clear').addEventListener('click', ()=>{ CK.people=[]; $('ck-unmatched').hidden=true; ckSave(); drawCheck(); });
+  $('ck-people').addEventListener('click', e=>{ const b=e.target.closest('[data-rmp]'); if(!b) return; CK.people = CK.people.filter(k=>k!==b.dataset.rmp); ckSave(); drawCheck(); });
+  $('cktbl').addEventListener('change', e=>{ const s=e.target.closest('select[data-flt]'); if(!s) return; CK.flt[s.dataset.flt]=s.value; ckSave(); drawCheck(); });
+  $('cktbl').addEventListener('click', e=>{ const w=e.target.closest('[data-emp]'); if(w) openCard(w.dataset.emp); });
+  $('ck-export').addEventListener('click', ckExport);
+}
+// find people by Employee ID, "First Last" or "Last, First"
+function ckFind(t){
+  t = String(t||'').trim(); if(!t) return {found:[]};
+  const id = t.toUpperCase();
+  const byId = [...EMPINFO.entries()].filter(([k,e])=>e.id && e.id.toUpperCase()===id).map(([k])=>k);
+  if(byId.length) return {found:byId};
+  const nk = nameKey(t); if(!nk) return {found:[]};
+  return {found:[...EMPINFO.entries()].filter(([k,e])=>nameKey(e.name)===nk).map(([k])=>k)};
+}
+function ckAddPeople(keys){ CK.people = [...new Set([...CK.people, ...keys])]; ckSave(); drawCheck(); }
+function ckAddCols(cols){ const have = new Set(CK.cols.map(ckKey)); cols.forEach(c=>{ if(!have.has(ckKey(c))){ CK.cols.push(c); have.add(ckKey(c)); } }); ckSave(); drawCheck(); }
+function ckLoadSite(x){
+  let note = '';
+  if(x.cols){ CK.cols = []; CK.flt = {}; ckAddCols(x.cols); }
+  else {
+    const cols = [], missed = [];
+    x.lines.forEach(l=>{ const tl = l.replace(/\([^)]*\)/g,' ');
+      if(/tappi\s*safe.*basic|basic.*tappi\s*safe/i.test(tl)) { cols.push({kind:'basic'}); return; }
+      const c = ckBestCourse(l, CK.courses); if(c) cols.push({kind:'course', name:c}); else missed.push(l); });
+    CK.cols = []; CK.flt = {}; ckAddCols(cols);
+    if(missed.length) note = 'Couldn\'t match '+missed.length+' listed training'+(missed.length===1?'':'s')+' to a course name. Add the right course above if it should be checked:<ul>'+missed.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>';
+  }
+  CK.site = x.name; ckSave();
+  $('ck-sitenote').innerHTML = (CK.site?'Loaded <b>'+esc(CK.site)+'</b>. ':'')+note;
+  drawCheck();
+}
+function ckRows(){
+  const fns = CK.cols.map(ckMatch);
+  return CK.people.map(k=>{ const e = EMPINFO.get(k)||{name:k,loc:'',id:''};
+    const cells = CK.cols.map((c,i)=>ckCell(k,c,fns[i]));
+    return {key:k, e, cells, ready: CK.cols.length>0 && cells.every(x=>CKGOOD.has(x.st))}; })
+    .sort((a,b)=>a.e.name.localeCompare(b.e.name));
+}
+function ckVisible(rows){
+  return rows.filter(r=>CK.cols.every((c,i)=>ckPass(CK.flt[ckKey(c)], r.cells[i].st)) &&
+    (!CK.flt.__ready || (CK.flt.__ready==='yes') === r.ready));
+}
+function drawCheck(){
+  if(!$('ck-cols')) return;
+  $('ck-ncols').textContent = CK.cols.length ? CK.cols.length+' column'+(CK.cols.length===1?'':'s') : '';
+  $('ck-npeople').textContent = CK.people.length ? CK.people.length+(CK.people.length===1?' person':' people') : '';
+  $('ck-cols').innerHTML = CK.cols.map(c=>'<span class="ckchip"><span title="'+esc(ckLabel(c))+'">'+esc(ckLabel(c))+'</span><button type="button" data-rmcol="'+esc(ckKey(c))+'" aria-label="Remove '+esc(ckLabel(c))+'">×</button></span>').join('') || '<span class="cknote">Load a site or add courses.</span>';
+  $('ck-people').innerHTML = CK.people.map(k=>{ const e=EMPINFO.get(k)||{name:k}; return '<span class="ckchip"><span>'+esc(e.name)+'</span><button type="button" data-rmp="'+esc(k)+'" aria-label="Remove '+esc(e.name)+'">×</button></span>'; }).join('') || '<span class="cknote">Add people by location, name or a pasted list.</span>';
+  if(CK.site && !$('ck-sitenote').innerHTML) $('ck-sitenote').innerHTML = 'Loaded <b>'+esc(CK.site)+'</b>.';
+  const head = $('cktbl').querySelector('thead'), body = $('cktbl').querySelector('tbody');
+  if(!CK.cols.length || !CK.people.length){ head.innerHTML=''; body.innerHTML='<tr><td class="empty">Pick the required trainings and the people to check. The grid shows here.</td></tr>'; $('ck-count').textContent=''; return; }
+  const opt = (k, list) => '<select data-flt="'+esc(k)+'" aria-label="Filter">'+list.map(([v,l])=>'<option value="'+v+'"'+((CK.flt[k]||'')===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+  head.innerHTML = '<tr><th>Employee</th>'+CK.cols.map(c=>'<th class="ckc">'+esc(ckLabel(c))+opt(ckKey(c), CKF)+'</th>').join('')+
+    '<th class="ckc">All required'+opt('__ready', [['','All'],['yes','Ready'],['no','Not ready']])+'</th></tr>';
+  const all = ckRows(), rows = ckVisible(all);
+  body.innerHTML = rows.map(r=>'<tr><td><button class="who" type="button" data-emp="'+esc(r.key)+'">'+esc(r.e.name)+'</button><span class="sub">'+esc([r.e.loc, r.e.id].filter(Boolean).join(' · '))+'</span></td>'+
+    r.cells.map(c=>{ const col = c.st==='missing' ? '--s-missing' : STMAP[c.st].c;
+      return '<td class="ckcell"><i class="dot'+(c.st==='missing'?' missing':'')+'" style="--c:var('+col+')"></i>'+esc(ckText(c))+'</td>'; }).join('')+
+    '<td class="ckcell"><i class="dot" style="--c:var('+(r.ready?'--s-current':'--s-expired')+')"></i>'+(r.ready?'Ready':'Not ready')+'</td></tr>').join('')
+    || '<tr><td class="empty" colspan="'+(CK.cols.length+2)+'">Nobody matches these column filters.</td></tr>';
+  $('ck-count').textContent = rows.length===all.length ? all.length+' people' : rows.length+' of '+all.length+' people';
+}
+function ckExport(){
+  if(!CK.cols.length || !CK.people.length) return;
+  const q = v => { v = v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const rows = ckVisible(ckRows());
+  const lines = [['Employee ID','Name','Location'].concat(CK.cols.map(ckLabel)).concat(['All required'])]
+    .concat(rows.map(r=>[r.e.id, r.e.name, r.e.loc].concat(r.cells.map(ckText)).concat([r.ready?'Ready':'Not ready'])));
+  const url = URL.createObjectURL(new Blob([lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'Site_Check_'+(CK.site||'Courses').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)+'_'+isoD(today)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
 // ---------- employee card ----------
 function openCard(key){
   const recs = empRecs(key), rref = REF.rows.find(r=>r.empKey===key);
@@ -1011,12 +1245,13 @@ $('f-clear').addEventListener('click',()=>{ MS.forEach(k=>F[k]=[]); F.st=[]; clo
 function setTab(t){
   if(t==='hsi' && !REF.rows.length) t='results';
   F.tab=t; const panel = t==='hsi' ? 'results' : t;
-  ['results','overview','reqs','help'].forEach(x=>{ $('tab-'+x).hidden = x!==panel; });
-  ['results','hsi','overview','reqs','help'].forEach(x=>$('t-'+x).setAttribute('aria-selected', x===t));
+  ['results','overview','reqs','check','help'].forEach(x=>{ $('tab-'+x).hidden = x!==panel; });
+  ['results','hsi','overview','reqs','check','help'].forEach(x=>$('t-'+x).setAttribute('aria-selected', x===t));
   if(t==='hsi' && F.view!=='ref'){ F.view='ref'; reset(); }
   else if(t==='results' && F.view==='ref'){ F.view='rec'; reset(); }
   // the Employee / Location / Role / Course filters don't apply to the site list
-  $('filters').hidden = $('activechips').hidden = (t==='reqs' || t==='help');
+  $('filters').hidden = $('activechips').hidden = (t==='reqs' || t==='help' || t==='check');
+  if(t==='check') drawCheck();
   // Course belongs to Site Specific and Overview; HSI Training has its own requirement picker.
   document.querySelector('.ms[data-k="course"]').hidden = t==='hsi'; chips(); save(); }
 $('t-results').addEventListener('click',()=>setTab('results'));
@@ -1025,6 +1260,7 @@ $('t-help').addEventListener('click',()=>setTab('help'));
 $('t-overview').addEventListener('click',()=>setTab('overview'));
 $('stchips').addEventListener('click',e=>{ const b=e.target.closest('.stchip'); if(!b) return; const k=b.dataset.k; F.st = F.st.includes(k)?F.st.filter(x=>x!==k):[...F.st,k]; reset(); });
 $('t-reqs').addEventListener('click',()=>setTab('reqs'));
+$('t-check').addEventListener('click',()=>setTab('check'));
 const SAVED_TAB = F.tab;
 setTab(F.tab==='overview'||F.tab==='help' ? F.tab : 'results');
 $('tiles').addEventListener('click',e=>{ const b=e.target.closest('.tile'); if(!b) return; const k=b.dataset.k; F.st = F.st.includes(k)?F.st.filter(x=>x!==k):[...F.st,k]; reset(); });
@@ -1096,7 +1332,9 @@ function start(data){
   $('gate').hidden = true; $('app').hidden = false;
   build(data); setLengths(data); setupMS(); render();
   if(data.siteReqs && data.siteReqs.rows && data.siteReqs.rows.length){ initSiteReqs(data.siteReqs); $('t-reqs').hidden = false; if(SAVED_TAB==='reqs') setTab('reqs'); }
+  initCheck();
   if(SAVED_TAB==='hsi') setTab('hsi');
+  if(SAVED_TAB==='check') setTab('check');
   const g = new Date(data.generated);
   const ageH = (Date.now()-g.getTime())/3600000;
   $('fresh').innerHTML = '<span>Data refreshed <b>'+g.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+'</b></span>'+
